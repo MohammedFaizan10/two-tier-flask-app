@@ -3,12 +3,16 @@ pipeline{
     stages{
         stage("Code"){
            steps{
-               git url: "https://github.com/MohammedFaizan10/two-tier-flask-app.git", branch: "master"
+               script{
+                   clone("https://github.com/MohammedFaizan10/two-tier-flask-app.git","master");
+               }
            } 
         }
         stage("Trivy File System Scan"){
             steps{
-                sh "trivy fs . -o results.json"
+                script{
+                    trivy();
+                }
             }
         }
         stage("Build"){
@@ -23,10 +27,9 @@ pipeline{
         }
         stage('Push To DockerHub'){
             steps{
-                withCredentials([usernamePassword(credentialsId:"dockerhubcreds",usernameVariable:"dockerhubuser",passwordVariable:"dockerhubpass")]){
-                    sh "docker login -u ${env.dockerhubuser} -p ${env.dockerhubpass} "
-                    sh "docker image tag my-app ${env.dockerhubuser}/my-app"
-                    sh "docker push ${env.dockerhubuser}/my-app:latest"
+                    script{
+                        docker_push("dockerhubcreds","my-app");
+                    }
                 }
             }
         }
