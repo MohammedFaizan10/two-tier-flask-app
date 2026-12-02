@@ -27,9 +27,8 @@ pipeline{
         }
         stage('Push To DockerHub'){
             steps{
-                    script{
+                script{
                         docker_push("dockerhubcreds","my-app");
-                    }
                 }
             }
         }
